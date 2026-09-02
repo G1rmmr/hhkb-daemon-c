@@ -19,6 +19,12 @@
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {
+      "name": "ci-windows",
+      "displayName": "Windows / whichever Visual Studio the machine has",
+      "binaryDir": "${sourceDir}/build/ci-windows",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
       "name": "macos",
       "displayName": "macOS / Ninja / clang",
       "generator": "Ninja",
@@ -30,6 +36,7 @@
   "buildPresets": [
     { "name": "win-ninja", "configurePreset": "win-ninja" },
     { "name": "win-vs", "configurePreset": "win-vs", "configuration": "Release" },
+    { "name": "ci-windows", "configurePreset": "ci-windows", "configuration": "Release" },
     { "name": "macos", "configurePreset": "macos" }
   ],
   "testPresets": [
@@ -41,6 +48,12 @@
     {
       "name": "win-vs",
       "configurePreset": "win-vs",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ci-windows",
+      "configurePreset": "ci-windows",
       "configuration": "Release",
       "output": { "outputOnFailure": true }
     },

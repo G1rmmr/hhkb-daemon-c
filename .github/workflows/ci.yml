@@ -16,7 +16,7 @@ jobs:
         include:
           - name: windows-msvc
             os: windows-latest
-            preset: win-vs
+            preset: ci-windows
           - name: macos-clang
             os: macos-latest
             preset: macos
@@ -31,6 +31,10 @@ jobs:
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
 
+      - name: Report toolchain
+        shell: bash
+        run: grep -E "CMAKE_GENERATOR:|CMAKE_C_COMPILER:" build/${{ matrix.preset }}/CMakeCache.txt
+
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }}
 
@@ -42,5 +46,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hhkb-daemon-windows-x64
-          path: build/win-vs/Release/hhkb-daemon.exe
+          path: build/ci-windows/**/hhkb-daemon.exe
           if-no-files-found: error
