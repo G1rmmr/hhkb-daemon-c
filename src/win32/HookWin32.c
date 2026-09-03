@@ -7,8 +7,16 @@
    from anything else on the system, which LLKHF_INJECTED alone cannot do. */
 #define INJECT_SIGNATURE ((ULONG_PTR)0x48484B42u)
 
+/* Windows drops a low-level hook whose callback overruns LowLevelHooksTimeout
+   without saying so, leaving the handle looking valid while remapping is dead.
+   Nothing reports it, so the only way to notice is to watch for silence. */
+#define WATCHDOG_INTERVAL_MS 5000
+
 static HHOOK Hook;
 static Remap *HookedRemap;
+static UINT_PTR Watchdog;
+static unsigned HookCalls;
+static unsigned WatchdogSeenCalls;
 
 static void sendKey(Key key, bool isDown) {
     INPUT input;
@@ -43,6 +51,8 @@ static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam) {
         KeyEvent event;
         Decision decision;
 
+        ++HookCalls;
+
         event.Key = keyFromVirtualKey(info->vkCode);
         event.IsDown = wparam == WM_KEYDOWN || wparam == WM_SYSKEYDOWN;
         event.IsSelfInjected = info->dwExtraInfo == INJECT_SIGNATURE;
@@ -56,13 +66,45 @@ static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam) {
     return CallNextHookEx(Hook, code, wparam, lparam);
 }
 
-bool hookInstall(Remap *remap) {
-    HookedRemap = remap;
+static bool hookArm(void) {
     Hook = SetWindowsHookExW(WH_KEYBOARD_LL, hookProc, GetModuleHandleW(NULL), 0);
     return Hook != NULL;
 }
 
+/* A tick that saw no traffic is either an idle stretch, where re-arming cannot
+   swallow a keystroke, or a hook that has been dropped. Both want the same. */
+static void CALLBACK watchdogProc(HWND window, UINT message, UINT_PTR timer,
+                                  DWORD tick) {
+    (void)window;
+    (void)message;
+    (void)timer;
+    (void)tick;
+
+    if(HookCalls != WatchdogSeenCalls) {
+        WatchdogSeenCalls = HookCalls;
+        return;
+    }
+
+    if(Hook != NULL) UnhookWindowsHookEx(Hook);
+
+    hookArm();
+}
+
+bool hookInstall(Remap *remap) {
+    HookedRemap = remap;
+
+    if(!hookArm()) return false;
+
+    Watchdog = SetTimer(NULL, 0, WATCHDOG_INTERVAL_MS, watchdogProc);
+    return true;
+}
+
 void hookUninstall(void) {
+    if(Watchdog != 0) {
+        KillTimer(NULL, Watchdog);
+        Watchdog = 0;
+    }
+
     if(Hook != NULL) {
         UnhookWindowsHookEx(Hook);
         Hook = NULL;

@@ -61,7 +61,14 @@ static void feedLatchRule(Remap *remap, size_t index, KeyEvent event,
     const Rule *rule = &remap->Rules.Rules[index];
     RuleState *state = &remap->States[index];
 
-    if(event.IsDown) {
+    /* Auto-repeat resends the press with no release in between, and each step
+       costs two injected events, so honouring repeats turns one held key into
+       a storm the hook callback has to outrun. One step per physical press. */
+    if(!event.IsDown) {
+        state->SourceDown = false;
+    } else if(!state->SourceDown) {
+        state->SourceDown = true;
+
         if(!state->Latched) {
             state->Latched = true;
             decisionPush(decision, rule->Hold, SYNTH_DOWN);
@@ -81,6 +88,7 @@ static void releaseLatchesForModifier(Remap *remap, Modifier modifier,
         if(!remap->States[index].Latched) continue;
 
         remap->States[index].Latched = false;
+        remap->States[index].SourceDown = false;
 
         /* A synthesised modifier release alone does not always make the task
            switcher keep its highlighted entry, so confirm before letting go. */
