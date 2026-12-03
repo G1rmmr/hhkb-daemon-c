@@ -3,8 +3,8 @@
 #include "Platform.h"
 #include "KeyWin32.h"
 
-/* Tags every event we inject so the hook can tell our own synthetic keys apart
-   from anything else on the system, which LLKHF_INJECTED alone cannot do. */
+/* Tags every event we inject so our own synthetic keys can be told apart from
+   other programs' in a key log. The hook itself skips every injected event. */
 #define INJECT_SIGNATURE ((ULONG_PTR)0x48484B42u)
 
 /* Windows drops a low-level hook whose callback overruns LowLevelHooksTimeout
@@ -55,7 +55,10 @@ static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam) {
 
         event.Key = keyFromVirtualKey(info->vkCode);
         event.IsDown = wparam == WM_KEYDOWN || wparam == WM_SYSKEYDOWN;
-        event.IsSelfInjected = info->dwExtraInfo == INJECT_SIGNATURE;
+        /* Only physical keys are remapped. Other programs inject keys too, such
+           as the lone Alt tap Zed sends to take the foreground on start, and
+           remapping that one to the meta key opens the Start menu. */
+        event.IsInjected = (info->flags & LLKHF_INJECTED) != 0;
 
         decision = remapFeed(HookedRemap, event);
         hookEmit(&decision);

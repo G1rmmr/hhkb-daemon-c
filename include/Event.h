@@ -27,7 +27,7 @@ typedef struct {
 typedef struct {
     Key Key;
     bool IsDown;
-    bool IsSelfInjected;
+    bool IsInjected;
 } KeyEvent;
 
 typedef struct {

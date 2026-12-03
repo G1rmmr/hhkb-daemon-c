@@ -148,7 +148,7 @@ static void testTabWithoutTheTriggerPassesThrough(void) {
     CHECK(decision.SynthCount == 0);
 }
 
-static void testSelfInjectedEventsAreNeverRemapped(void) {
+static void testInjectedEventsAreNeverRemapped(void) {
     Remap remap;
     KeyEvent event = { KEY_CAPS_LOCK, true, true };
     Decision decision;
@@ -156,6 +156,23 @@ static void testSelfInjectedEventsAreNeverRemapped(void) {
     remapInit(&remap);
 
     decision = remapFeed(&remap, event);
+    CHECK(decision.Verdict == VERDICT_PASS);
+    CHECK(decision.SynthCount == 0);
+}
+
+static void testInjectedAltIsNotTurnedIntoMeta(void) {
+    Remap remap;
+    KeyEvent down = { KEY_LEFT_ALT, true, true };
+    KeyEvent up = { KEY_LEFT_ALT, false, true };
+    Decision decision;
+
+    remapInit(&remap);
+
+    decision = remapFeed(&remap, down);
+    CHECK(decision.Verdict == VERDICT_PASS);
+    CHECK(decision.SynthCount == 0);
+
+    decision = remapFeed(&remap, up);
     CHECK(decision.Verdict == VERDICT_PASS);
     CHECK(decision.SynthCount == 0);
 }
@@ -308,7 +325,8 @@ int main(void) {
     testLatchRuleHoldsUntilTheTriggerIsReleased();
     testLatchRuleIgnoresAutoRepeat();
     testTabWithoutTheTriggerPassesThrough();
-    testSelfInjectedEventsAreNeverRemapped();
+    testInjectedEventsAreNeverRemapped();
+    testInjectedAltIsNotTurnedIntoMeta();
     testReleaseAllLeavesNoKeyStuckDown();
     testDisablingReleasesHeldKeysAndStopsRemapping();
     testConfigKeepsValidRulesAndDropsBrokenOnes();

@@ -129,7 +129,7 @@ Decision remapFeed(Remap *remap, KeyEvent event) {
 
     decisionInit(&decision);
 
-    if(event.IsSelfInjected || event.Key == KEY_NONE || !remap->Enabled) return decision;
+    if(event.IsInjected || event.Key == KEY_NONE || !remap->Enabled) return decision;
 
     if(feedMatchingRule(remap, event, &decision)) return decision;
 
