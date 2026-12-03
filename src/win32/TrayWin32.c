@@ -10,6 +10,7 @@
 
 static const wchar_t WINDOW_CLASS_NAME[] = L"HhkbDaemonTrayWindow";
 
+static UINT TaskbarCreatedMessage;
 static HWND TrayWindow;
 static HMENU TrayMenu;
 static NOTIFYICONDATAW TrayIcon;
@@ -32,6 +33,15 @@ static void showMenu(HWND window) {
 
 static LRESULT CALLBACK trayWindowProc(HWND window, UINT message,
                                        WPARAM wparam, LPARAM lparam) {
+    /* Explorer restarting wipes every tray icon and announces it with this
+       registered message. Without re-adding, the daemon keeps running with no
+       icon and no way left to reach its menu. */
+    if(TaskbarCreatedMessage != 0 && message == TaskbarCreatedMessage &&
+       TrayIcon.hWnd != NULL) {
+        Shell_NotifyIconW(NIM_ADD, &TrayIcon);
+        return 0;
+    }
+
     switch(message) {
     case TRAY_MESSAGE:
         if(LOWORD(lparam) == WM_RBUTTONUP || LOWORD(lparam) == WM_LBUTTONUP) showMenu(window);
@@ -59,6 +69,8 @@ static LRESULT CALLBACK trayWindowProc(HWND window, UINT message,
 
 static bool createWindow(void) {
     WNDCLASSEXW windowClass;
+
+    TaskbarCreatedMessage = RegisterWindowMessageW(L"TaskbarCreated");
 
     ZeroMemory(&windowClass, sizeof windowClass);
     windowClass.cbSize = sizeof windowClass;

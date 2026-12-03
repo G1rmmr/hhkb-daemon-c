@@ -109,6 +109,34 @@ static void testLatchRuleHoldsUntilTheTriggerIsReleased(void) {
     CHECK(synthAt(&decision, 1, KEY_APP_SWITCH_MOD, SYNTH_UP));
 }
 
+static void testLatchRuleIgnoresAutoRepeat(void) {
+    Remap remap;
+    Decision decision;
+
+    remapInit(&remap);
+    press(&remap, KEY_LEFT_CTRL);
+    press(&remap, KEY_TAB);
+
+    /* The press arrives again with no release in between. */
+    decision = press(&remap, KEY_TAB);
+    CHECK(decision.Verdict == VERDICT_SWALLOW);
+    CHECK(decision.SynthCount == 0);
+
+    release(&remap, KEY_TAB);
+    decision = press(&remap, KEY_TAB);
+    CHECK(decision.SynthCount == 1);
+    CHECK(synthAt(&decision, 0, KEY_TAB, SYNTH_TAP));
+
+    /* Letting go of the trigger first must not leave the guard shut on a
+       source key whose release never reaches the rule. */
+    release(&remap, KEY_LEFT_CTRL);
+    press(&remap, KEY_LEFT_CTRL);
+    decision = press(&remap, KEY_TAB);
+    CHECK(decision.SynthCount == 2);
+    CHECK(synthAt(&decision, 0, KEY_APP_SWITCH_MOD, SYNTH_DOWN));
+    CHECK(synthAt(&decision, 1, KEY_TAB, SYNTH_TAP));
+}
+
 static void testTabWithoutTheTriggerPassesThrough(void) {
     Remap remap;
     Decision decision;
@@ -120,7 +148,7 @@ static void testTabWithoutTheTriggerPassesThrough(void) {
     CHECK(decision.SynthCount == 0);
 }
 
-static void testSelfInjectedEventsAreNeverRemapped(void) {
+static void testInjectedEventsAreNeverRemapped(void) {
     Remap remap;
     KeyEvent event = { KEY_CAPS_LOCK, true, true };
     Decision decision;
@@ -128,6 +156,23 @@ static void testSelfInjectedEventsAreNeverRemapped(void) {
     remapInit(&remap);
 
     decision = remapFeed(&remap, event);
+    CHECK(decision.Verdict == VERDICT_PASS);
+    CHECK(decision.SynthCount == 0);
+}
+
+static void testInjectedAltIsNotTurnedIntoMeta(void) {
+    Remap remap;
+    KeyEvent down = { KEY_LEFT_ALT, true, true };
+    KeyEvent up = { KEY_LEFT_ALT, false, true };
+    Decision decision;
+
+    remapInit(&remap);
+
+    decision = remapFeed(&remap, down);
+    CHECK(decision.Verdict == VERDICT_PASS);
+    CHECK(decision.SynthCount == 0);
+
+    decision = remapFeed(&remap, up);
     CHECK(decision.Verdict == VERDICT_PASS);
     CHECK(decision.SynthCount == 0);
 }
@@ -278,8 +323,10 @@ int main(void) {
     testTapRuleFiresOncePerPhysicalPress();
     testHoldRuleMirrorsOnlyTheLeftSide();
     testLatchRuleHoldsUntilTheTriggerIsReleased();
+    testLatchRuleIgnoresAutoRepeat();
     testTabWithoutTheTriggerPassesThrough();
-    testSelfInjectedEventsAreNeverRemapped();
+    testInjectedEventsAreNeverRemapped();
+    testInjectedAltIsNotTurnedIntoMeta();
     testReleaseAllLeavesNoKeyStuckDown();
     testDisablingReleasesHeldKeysAndStopsRemapping();
     testConfigKeepsValidRulesAndDropsBrokenOnes();
