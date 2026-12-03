@@ -110,7 +110,12 @@ bool trayCreate(const TrayCallbacks *callbacks, bool enabled) {
     TrayIcon.hIcon = LoadIconW(NULL, IDI_APPLICATION);
     lstrcpynW(TrayIcon.szTip, L"hhkb-daemon", ARRAYSIZE(TrayIcon.szTip));
 
-    return Shell_NotifyIconW(NIM_ADD, &TrayIcon) != FALSE;
+    /* At logon the daemon beats Explorer to the desktop, and there is no
+       taskbar to take the icon yet. That failure is expected and temporary:
+       Explorer announces itself with TaskbarCreated once it is up, and the
+       window proc adds the icon then. Only a missing window is fatal here. */
+    Shell_NotifyIconW(NIM_ADD, &TrayIcon);
+    return true;
 }
 
 void traySetEnabled(bool enabled) { TrayEnabled = enabled; }

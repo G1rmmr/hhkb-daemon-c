@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  hhkb-daemon 프로세스를 종료하고 시작프로그램 바로가기와 설치 폴더를 제거합니다.
+  hhkb-daemon 프로세스를 종료하고 로그온 작업과 설치 폴더를 제거합니다.
   설정 파일(%APPDATA%\hhkb-daemon)은 -RemoveConfig 를 줄 때만 삭제합니다.
 #>
 param(
@@ -10,10 +10,11 @@ param(
 $ErrorActionPreference = 'SilentlyContinue'
 
 $installDir = Join-Path $env:LOCALAPPDATA 'hhkb-daemon'
-$shortcutPath = Join-Path ([Environment]::GetFolderPath('Startup')) 'hhkb-daemon.lnk'
+$legacyShortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'hhkb-daemon.lnk'
 
 Get-Process -Name 'hhkb-daemon' | Stop-Process -Force
-Remove-Item -Path $shortcutPath -Force
+Unregister-ScheduledTask -TaskName 'hhkb-daemon' -Confirm:$false
+Remove-Item -Path $legacyShortcut -Force
 Remove-Item -Path $installDir -Recurse -Force
 
 if ($RemoveConfig) {

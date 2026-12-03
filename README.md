@@ -48,11 +48,16 @@ a build artifact under `build/`.
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ```
 
-This builds, installs to `%LOCALAPPDATA%\hhkb-daemon`, creates a Startup shortcut and
-launches the daemon. Administrator rights are not required. Remove it with
-`scripts\uninstall.ps1`.
+This builds, installs to `%LOCALAPPDATA%\hhkb-daemon`, registers a scheduled task named
+`hhkb-daemon` that runs at logon with no delay, and launches the daemon. Administrator
+rights are not required. Remove it with `scripts\uninstall.ps1`.
 
-Add `-ConfigPath` to point the Startup entry at your own config file:
+A Startup folder shortcut is not used: Explorer only runs those once the desktop is
+ready, which leaves a minute or two after logon with no remapping at all. The task
+starts the daemon before Explorer, so the tray icon appears a moment later than the
+remapping does. The daemon adds it when Explorer announces the taskbar.
+
+Add `-ConfigPath` to point the logon task at your own config file:
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -ConfigPath D:\dotfiles\hhkb.ini
@@ -183,10 +188,15 @@ Developer PowerShell for VS 2022 를 쓴다면 `win-ninja` 프리셋이 더 빠�
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ```
 
-빌드 → `%LOCALAPPDATA%\hhkb-daemon` 설치 → 시작프로그램 바로가기 생성 → 실행까지 한다.
-관리자 권한은 필요 없다. 제거는 `scripts\uninstall.ps1`.
+빌드, `%LOCALAPPDATA%\hhkb-daemon` 설치, 지연 없는 로그온 작업(`hhkb-daemon`) 등록,
+실행까지 한다. 관리자 권한은 필요 없다. 제거는 `scripts\uninstall.ps1`.
 
-`-ConfigPath` 를 주면 시작프로그램 바로가기가 그 설정 파일을 쓰도록 등록한다.
+시작프로그램 폴더를 쓰지 않는 이유는, Explorer 가 데스크톱을 다 띄운 뒤에야 그 항목들을
+실행해서 로그온 후 1~2분 동안 키 매핑이 하나도 먹지 않기 때문이다. 작업 스케줄러 쪽은
+Explorer 보다 먼저 데몬을 띄우므로, 트레이 아이콘만 조금 늦게 나타난다. Explorer 가
+작업 표시줄 생성을 알릴 때 데몬이 아이콘을 붙인다.
+
+`-ConfigPath` 를 주면 로그온 작업이 그 설정 파일을 쓰도록 등록한다.
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -ConfigPath D:\dotfiles\hhkb.ini
