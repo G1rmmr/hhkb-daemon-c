@@ -273,12 +273,19 @@ static void testMissingConfigFallsBackToDefaults(void) {
     Remap remap;
 
     CHECK(!configLoad("hhkbd_config_that_does_not_exist.ini", &rules));
-    CHECK(rules.RuleCount == 3);
     CHECK(rules.Enabled);
+#ifdef __APPLE__
+    CHECK(rules.UseMacLayout);
+    CHECK(rules.RuleCount == 0);
+#else
+    CHECK(!rules.UseMacLayout);
+    CHECK(rules.RuleCount == 3);
+#endif
 
     remapInit(&remap);
     remapSetRules(&remap, &rules);
-    CHECK(press(&remap, KEY_CAPS_LOCK).Verdict == VERDICT_SWALLOW);
+    CHECK(press(&remap, KEY_CAPS_LOCK).Verdict ==
+          (rules.UseMacLayout ? VERDICT_PASS : VERDICT_SWALLOW));
 }
 
 static void checkMatchesBuiltInDefaults(const RuleSet *actual) {
@@ -287,6 +294,7 @@ static void checkMatchesBuiltInDefaults(const RuleSet *actual) {
     ruleSetDefaults(&builtin);
     CHECK(actual->Enabled == builtin.Enabled);
     CHECK(actual->ShowTray == builtin.ShowTray);
+    CHECK(!actual->UseMacLayout);
     CHECK(actual->RuleCount == builtin.RuleCount);
 
     if(actual->RuleCount != builtin.RuleCount) return;
@@ -307,12 +315,19 @@ static void testWrittenDefaultConfigParsesBackToTheDefaults(void) {
 
     CHECK(configWriteDefaults(path));
     CHECK(configLoad(path, &written));
+#ifdef __APPLE__
+    CHECK(written.UseMacLayout);
+    CHECK(written.Enabled);
+    CHECK(written.ShowTray);
+    CHECK(written.RuleCount == 0);
+#else
     checkMatchesBuiltInDefaults(&written);
+#endif
 
     remove(path);
 }
 
-/* Guards the repository template against drifting from DEFAULT_CONFIG_TEXT. */
+/* The repository template still supplies the original rules on either OS. */
 static void testExampleConfigMatchesBuiltInDefaults(void) {
     RuleSet example;
 

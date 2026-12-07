@@ -1,3 +1,4 @@
+#import <Foundation/Foundation.h>
 #include <string.h>
 
 #include "App.h"
@@ -21,5 +22,7 @@ int main(int argc, char **argv) {
         override = argv[++index];
     }
 
-    return runDaemon(override);
+    @autoreleasepool {
+        return runDaemon(override);
+    }
 }

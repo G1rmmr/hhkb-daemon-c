@@ -28,6 +28,7 @@ typedef struct {
     size_t RuleCount;
     bool Enabled;
     bool ShowTray;
+    bool UseMacLayout;
 } RuleSet;
 
 bool ruleKindFromName(const char *name, RuleKind *out);

@@ -4,6 +4,6 @@
 #include "Key.h"
 
 Key keyFromVirtualKey(unsigned short virtualKey);
-unsigned short virtualKeyFromKey(Key key);
+int virtualKeyFromKey(Key key);
 
 #endif

@@ -1,4 +1,5 @@
 #import <Cocoa/Cocoa.h>
+#include <signal.h>
 
 #include "Platform.h"
 
@@ -9,7 +10,24 @@ void runLoopRun(void) {
     @autoreleasepool {
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        /* launchctl bootout sends SIGTERM. Stop through AppKit so the
+           daemon releases remapped modifiers before removing the tap. */
+        dispatch_source_t stopSignal = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL,
+                                                               SIGTERM, 0,
+                                                               dispatch_get_main_queue());
+        if(stopSignal == NULL) {
+            [NSApp run];
+            return;
+        }
+
+        void (*previous)(int) = signal(SIGTERM, SIG_IGN);
+        dispatch_source_set_event_handler(stopSignal, ^{ runLoopStop(); });
+        dispatch_resume(stopSignal);
         [NSApp run];
+
+        dispatch_source_cancel(stopSignal);
+        dispatch_release(stopSignal);
+        if(previous != SIG_ERR) signal(SIGTERM, previous);
     }
 }
 

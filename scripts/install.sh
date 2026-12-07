@@ -1,6 +1,6 @@
 #!/bin/sh
 # hhkb-daemon 을 빌드해 ~/Applications 에 설치하고 LaunchAgent 로 자동 실행을 등록한다.
-# 첫 실행 때 손쉬운 사용 권한을 요청한다. 권한을 허용해야 키 매핑이 동작한다.
+# 첫 실행 후 손쉬운 사용 및 입력 모니터링 권한을 허용한다.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -9,6 +9,7 @@ install_dir="$HOME/Applications"
 plist="$HOME/Library/LaunchAgents/com.hhkb.daemon.plist"
 label="com.hhkb.daemon"
 
+cd "$root"
 echo "[1/4] 빌드 중..."
 cmake --preset macos
 cmake --build --preset macos
@@ -49,4 +50,5 @@ echo "설치 완료."
 echo "  앱      : $install_dir/$app_name"
 echo "  LaunchAgent: $plist"
 echo "  설정 파일: ~/Library/Application Support/hhkb-daemon/config.ini"
-echo "  시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용에서 권한을 허용해야 한다."
+echo "  시스템 설정 > 개인정보 보호 및 보안에서 손쉬운 사용과 입력 모니터링을 허용한 뒤"
+echo "  launchctl kickstart gui/$(id -u)/$label 로 다시 실행할 수 있다."

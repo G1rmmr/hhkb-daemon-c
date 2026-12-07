@@ -36,6 +36,7 @@ elseif(APPLE)
         src/macos/HookMacOS.m
         src/macos/InstanceMacOS.c
         src/macos/KeyMacOS.m
+        src/macos/LayoutMacOS.c
         src/macos/PathsMacOS.c
         src/macos/RunLoopMacOS.m
         src/macos/TrayMacOS.m)
@@ -50,7 +51,14 @@ if(WIN32)
     set_target_properties(hhkb-daemon PROPERTIES WIN32_EXECUTABLE ON)
     target_link_libraries(hhkb-daemon PRIVATE user32 shell32)
 elseif(APPLE)
-    set_target_properties(hhkb-daemon PROPERTIES MACOSX_BUNDLE ON)
+    set_target_properties(hhkb-daemon PROPERTIES
+        MACOSX_BUNDLE ON
+        MACOSX_BUNDLE_GUI_IDENTIFIER com.hhkb.daemon
+        MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+        MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
+    add_custom_command(TARGET hhkb-daemon POST_BUILD
+        COMMAND /usr/bin/codesign --force --sign - "$<TARGET_BUNDLE_DIR:hhkb-daemon>"
+        VERBATIM)
     target_link_libraries(hhkb-daemon PRIVATE
         "-framework Cocoa"
         "-framework Carbon"
@@ -66,4 +74,10 @@ if(BUILD_TESTING)
     target_compile_definitions(TestRemap PRIVATE
         EXAMPLE_CONFIG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/config.example.ini")
     add_test(NAME remap COMMAND TestRemap)
+
+    if(APPLE)
+        add_executable(TestMacLayout tests/TestMacLayout.c src/macos/LayoutMacOS.c src/macos/KeyMacOS.m)
+        target_include_directories(TestMacLayout PRIVATE include src/macos)
+        add_test(NAME mac_layout COMMAND TestMacLayout)
+    endif()
 endif()

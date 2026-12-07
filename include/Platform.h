@@ -18,6 +18,11 @@ typedef struct {
 bool hookInstall(Remap *remap);
 void hookUninstall(void);
 void hookEmit(const Decision *decision);
+#ifdef __APPLE__
+void hookResetLayout(void);
+#else
+static inline void hookResetLayout(void) {}
+#endif
 
 bool trayCreate(const TrayCallbacks *callbacks, bool enabled);
 void trayDestroy(void);

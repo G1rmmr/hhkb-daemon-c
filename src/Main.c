@@ -24,11 +24,13 @@ static void loadRulesFromConfig(bool emitPendingReleases) {
 }
 
 static void handleToggle(bool enabled) {
+    hookResetLayout();
     emit(remapSetEnabled(&HookedRemap, enabled));
     traySetEnabled(enabled);
 }
 
 static void handleReload(void) {
+    hookResetLayout();
     loadRulesFromConfig(true);
     traySetEnabled(remapIsEnabled(&HookedRemap));
 }
@@ -66,6 +68,7 @@ int runDaemon(const char *configPathOverride) {
 
     runLoopRun();
 
+    hookResetLayout();
     emit(remapReleaseAll(&HookedRemap));
     trayDestroy();
     hookUninstall();

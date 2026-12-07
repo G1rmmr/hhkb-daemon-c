@@ -88,10 +88,10 @@ Key keyFromVirtualKey(unsigned short virtualKey) {
     return KEY_NONE;
 }
 
-unsigned short virtualKeyFromKey(Key key) {
+int virtualKeyFromKey(Key key) {
     for(size_t index = 0; index < sizeof KEY_MAPPINGS / sizeof KEY_MAPPINGS[0]; ++index) {
         if(KEY_MAPPINGS[index].Key == key) return KEY_MAPPINGS[index].VirtualKey;
     }
 
-    return 0;
+    return -1;
 }

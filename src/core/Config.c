@@ -6,6 +6,15 @@
 #include "Platform.h"
 
 static const char DEFAULT_CONFIG_TEXT[] =
+#ifdef __APPLE__
+    "[general]\n"
+    "enabled = true\n"
+    "tray    = true\n"
+    "\n"
+    "; Use the HHKB layout on macOS. Set layout = rules to use [rule] entries.\n"
+    "[macos]\n"
+    "layout = mirkey\n";
+#else
     "; hhkb-daemon configuration / hhkb-daemon 설정 파일\n"
     ";\n"
     "; kind = tap   : send \"to\" once on press, swallow the original\n"
@@ -42,6 +51,7 @@ static const char DEFAULT_CONFIG_TEXT[] =
     "trigger_mod = ctrl\n"
     "hold        = app_switch_mod\n"
     "commit      = enter\n";
+#endif
 
 typedef struct {
     RuleSet *Set;
@@ -80,6 +90,11 @@ static void handleEntry(void *user, size_t sectionIndex, const char *section,
         return;
     }
 
+    if(strcmp(section, "macos") == 0) {
+        if(strcmp(key, "layout") == 0) state->Set->UseMacLayout = strcmp(value, "mirkey") == 0;
+        return;
+    }
+
     if(strcmp(section, "rule") != 0) return;
 
     if(!state->HasCurrent || state->CurrentSectionIndex != sectionIndex) beginRule(state, sectionIndex);
@@ -108,7 +123,11 @@ bool configLoad(const char *path, RuleSet *out) {
     state.Set = out;
 
     if(!iniParseFile(path, handleEntry, &state)) {
+#ifdef __APPLE__
+        out->UseMacLayout = true;
+#else
         ruleSetDefaults(out);
+#endif
         return false;
     }
 
