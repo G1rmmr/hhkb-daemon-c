@@ -53,6 +53,7 @@ elseif(APPLE)
     set_target_properties(hhkb-daemon PROPERTIES MACOSX_BUNDLE ON)
     target_link_libraries(hhkb-daemon PRIVATE
         "-framework Cocoa"
+        "-framework Carbon"
         "-framework CoreFoundation"
         "-framework CoreGraphics"
         "-framework ApplicationServices")

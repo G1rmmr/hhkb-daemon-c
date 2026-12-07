@@ -1,6 +1,6 @@
 #!/bin/sh
 # hhkb-daemon 을 빌드해 ~/Applications 에 설치하고 LaunchAgent 로 자동 실행을 등록한다.
-# macOS 백엔드는 아직 골격 단계라 실행하면 미구현 안내 후 종료된다.
+# 첫 실행 때 손쉬운 사용 권한을 요청한다. 권한을 허용해야 키 매핑이 동작한다.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)

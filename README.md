@@ -150,8 +150,14 @@ config file works on both Windows and macOS.
 
 ### Limitations
 
-- Only the Windows backend is complete. On macOS the project configures and builds, but
-  running it reports that the hook is unavailable and exits.
+- On macOS the daemon needs Accessibility permission (System Settings > Privacy &
+  Security > Accessibility). Without it the event tap cannot be created and the daemon
+  exits. It prompts for the permission on first run.
+- `ime_toggle` on macOS cycles to the next keyboard input source rather than sending a
+  key. With two sources installed, such as ABC and a Korean layout, that is the
+  English-Korean toggle.
+- Caps Lock on macOS is intercepted through the event tap. A keyboard that toggles Caps
+  Lock in firmware may not honour this.
 - While a window running elevated (UAC) has focus, UIPI prevents a normal-privilege hook
   from seeing its keystrokes. Running the daemon as administrator resolves this.
 - Some antivirus/EDR products flag low-level keyboard hooks as suspicious.
@@ -289,8 +295,12 @@ Windows 와 macOS 에서 그대로 쓸 수 있다.
 
 ### 제약
 
-- Windows 백엔드만 완성돼 있다. macOS 에서도 구성과 빌드는 되지만, 실행하면 훅이 없다고
-  알리고 끝난다.
+- macOS 는 손쉬운 사용 권한이 필요하다 (시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용).
+  권한이 없으면 이벤트 탭을 만들 수 없어 데몬이 종료된다. 첫 실행 때 권한을 요청한다.
+- macOS 의 `ime_toggle` 은 키를 보내지 않고 다음 키보드 입력 소스로 넘어간다. ABC 와 한국어
+  배열처럼 소스가 둘이면 이것이 한영 전환이다.
+- macOS 의 Caps Lock 은 이벤트 탭으로 가로챈다. Caps Lock 을 펌웨어에서 처리하는 키보드는
+  이게 안 먹을 수 있다.
 - UAC 로 승격된 창에 포커스가 있으면 UIPI 때문에 일반 권한 프로세스의 훅이 그 창의 키 입력을
   가로채지 못한다. 데몬을 관리자 권한으로 실행하면 해결된다.
 - 일부 백신/EDR 은 저수준 키보드 훅을 의심스러운 행위로 볼 수 있다.
