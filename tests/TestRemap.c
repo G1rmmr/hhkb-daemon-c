@@ -286,6 +286,7 @@ static void checkMatchesBuiltInDefaults(const RuleSet *actual) {
 
     ruleSetDefaults(&builtin);
     CHECK(actual->Enabled == builtin.Enabled);
+    CHECK(actual->ShowTray == builtin.ShowTray);
     CHECK(actual->RuleCount == builtin.RuleCount);
 
     if(actual->RuleCount != builtin.RuleCount) return;

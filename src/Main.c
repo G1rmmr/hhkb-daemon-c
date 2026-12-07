@@ -56,7 +56,8 @@ int runDaemon(const char *configPathOverride) {
         return 1;
     }
 
-    if(!trayCreate(&callbacks, remapIsEnabled(&HookedRemap))) {
+    if(HookedRemap.Rules.ShowTray &&
+       !trayCreate(&callbacks, remapIsEnabled(&HookedRemap))) {
         reportError("Failed to create the tray icon.");
         hookUninstall();
         instanceRelease();

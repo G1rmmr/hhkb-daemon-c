@@ -27,6 +27,7 @@ typedef struct {
     Rule Rules[MAX_RULES];
     size_t RuleCount;
     bool Enabled;
+    bool ShowTray;
 } RuleSet;
 
 bool ruleKindFromName(const char *name, RuleKind *out);

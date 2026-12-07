@@ -68,8 +68,11 @@ $userId = "$env:USERDOMAIN\$env:USERNAME"
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $userId
 $trigger.Delay = 'PT0S'
 
+# 프로세스가 끝나면(작업 관리자로 강제 종료 포함) 1분 뒤 다시 띄운다.
+# 관리자 권한 없는 사용자 프로세스라 종료 자체를 막을 수는 없고, 되살리는 선에서 막는다.
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-    -DontStopOnIdleEnd -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+    -DontStopOnIdleEnd -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew `
+    -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
 $settings.Priority = 4
 
 # 관리자 권한 없이(RunLevel Limited) 대화형 세션에서 돌아야 트레이 아이콘이 보이고,

@@ -110,6 +110,7 @@ themselves lives in code.
 ```ini
 [general]
 enabled = true
+tray    = true
 
 [rule]
 kind = tap
@@ -128,6 +129,11 @@ trigger_mod = ctrl
 hold        = app_switch_mod
 commit      = enter
 ```
+
+Set `tray = false` to hide the tray icon. The quit, toggle and reload menu live only on
+that icon, so once it is hidden the daemon runs with remapping always on and no way to
+stop it from the UI. Task Manager can still end the process. The logon task restarts it
+within a minute, and the next logon starts it again.
 
 Key names are `a`–`z`, `0`–`9`, `f1`–`f12`, and names like `caps_lock`, `tab`, `enter`,
 `left_alt`, `right_ctrl`, `left_meta`, `hangul` (see [KeyName.c](src/core/KeyName.c) for
@@ -244,6 +250,7 @@ hhkb-daemon.exe --config D:\dotfiles\hhkb.ini
 ```ini
 [general]
 enabled = true
+tray    = true
 
 [rule]
 kind = tap
@@ -262,6 +269,10 @@ trigger_mod = ctrl
 hold        = app_switch_mod
 commit      = enter
 ```
+
+`tray = false` 로 두면 트레이 아이콘을 숨긴다. 종료, 토글, 다시 읽기 메뉴는 그 아이콘에만
+있어서, 숨기면 리매핑이 항상 켜진 채로 돌고 창에서 끌 방법이 없다. 작업 관리자로는 끝낼 수
+있지만, 로그온 작업이 1분 안에 다시 띄우고 다음 로그온 때도 다시 뜬다.
 
 키 이름은 `a`–`z`, `0`–`9`, `f1`–`f12` 와 `caps_lock`, `tab`, `enter`, `left_alt`,
 `right_ctrl`, `left_meta`, `hangul` 같은 이름을 쓴다 (전체 목록은

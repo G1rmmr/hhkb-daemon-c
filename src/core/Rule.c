@@ -49,6 +49,7 @@ void ruleSetDefaults(RuleSet *set) {
 
     memset(set, 0, sizeof *set);
     set->Enabled = true;
+    set->ShowTray = true;
     memcpy(set->Rules, defaults, sizeof defaults);
     set->RuleCount = sizeof defaults / sizeof defaults[0];
 }

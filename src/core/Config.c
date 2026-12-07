@@ -20,8 +20,11 @@ static const char DEFAULT_CONFIG_TEXT[] =
     "; ime_toggle / meta / app_switch_mod are resolved by the platform.\n"
     "; ime_toggle / meta / app_switch_mod 는 플랫폼이 알아서 해석하는 이름이다.\n"
     "\n"
+    "; tray = false 로 두면 트레이 아이콘을 숨긴다. 이때 종료, 토글, 다시 읽기 메뉴가 없어진다.\n"
+    "; tray = false hides the tray icon. The quit, toggle and reload menu go with it.\n"
     "[general]\n"
     "enabled = true\n"
+    "tray    = true\n"
     "\n"
     "[rule]\n"
     "kind = tap\n"
@@ -73,6 +76,7 @@ static void handleEntry(void *user, size_t sectionIndex, const char *section,
 
     if(strcmp(section, "general") == 0) {
         if(strcmp(key, "enabled") == 0) state->Set->Enabled = parseBool(value);
+        else if(strcmp(key, "tray") == 0) state->Set->ShowTray = parseBool(value);
         return;
     }
 
@@ -100,6 +104,7 @@ bool configLoad(const char *path, RuleSet *out) {
     memset(&state, 0, sizeof state);
     memset(out, 0, sizeof *out);
     out->Enabled = true;
+    out->ShowTray = true;
     state.Set = out;
 
     if(!iniParseFile(path, handleEntry, &state)) {
